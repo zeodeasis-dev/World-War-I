@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>World War I - Paper Nine</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;user-select:none;-webkit-user-select:none;touch-action:none}
+body{background:#000;overflow:hidden;color:#fff}
+canvas{display:block}
+#menu{position:fixed;inset:0;background:linear-gradient(#2b2118,#57452c);z-index:50;text-align:center;padding:14px;overflow:auto}
+#menu h1{letter-spacing:3px;font-size:34px;text-shadow:3px 3px #000}
+.negara{display:inline-block;width:42%;max-width:220px;padding:16px;margin:8px;border:4px solid #888;border-radius:12px;font-weight:bold;font-size:20px;cursor:pointer}
+#pilihHitam{background:#111}#pilihPutih{background:#eee;color:#111}
+.pilih{border-color:gold!important;box-shadow:0 0 18px gold}
+.peran{display:inline-block;width:22%;min-width:105px;background:rgba(0,0,0,.55);border:3px solid #888;border-radius:10px;padding:9px;margin:4px;cursor:pointer;font-size:13px}
+.peran b{display:block;font-size:15px}
+#mulai{background:gold;border:0;padding:15px 42px;font-size:22px;font-weight:bold;border-radius:30px;margin:14px;cursor:pointer}
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;text-align:center;pointer-events:none}
+#skor{display:inline-block;background:rgba(0,0,0,.65);padding:7px 16px;border-radius:0 0 14px 14px;font-weight:bold;font-size:17px}
+#info{position:fixed;left:10px;bottom:10px;z-index:10;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:10px;font-weight:bold;pointer-events:none}
+#ammo{position:fixed;right:12px;bottom:118px;z-index:10;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:10px;font-weight:bold;text-align:right;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;font-size:24px;pointer-events:none;text-shadow:1px 1px #000}
+#scope{position:fixed;inset:0;z-index:8;display:none;pointer-events:none;background:radial-gradient(circle at center,transparent 31%,#000 32%)}
+#pesan{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:11;font-size:24px;font-weight:bold;text-shadow:2px 2px #000;pointer-events:none;text-align:center}
+#joy{position:fixed;left:24px;bottom:74px;width:118px;height:118px;border:3px solid rgba(255,255,255,.6);border-radius:50%;z-index:12;background:rgba(255,255,255,.08)}
+#stick{position:absolute;left:34px;top:34px;width:50px;height:50px;background:rgba(255,255,255,.75);border-radius:50%}
+.tombol{position:fixed;z-index:12;width:62px;height:62px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-weight:bold;font-size:12px}
+#tembak{right:22px;bottom:28px;width:82px;height:82px;background:rgba(200,0,0,.55);font-size:15px}
+#scopeBtn{right:118px;bottom:34px}#reloadBtn{right:34px;bottom:122px}
+#lompat{right:118px;bottom:108px}#pisauBtn{right:196px;bottom:42px}
+#perbanBtn{left:158px;bottom:34px}#naikBtn{left:158px;bottom:108px;width:72px}
+#autoBtn{left:10px;top:54px;width:auto;height:auto;border-radius:18px;padding:8px 12px}
+#akhir{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:40;display:none;text-align:center;padding-top:18vh}
+#akhir h1{font-size:52px}#akhir button{padding:13px 34px;font-size:20px;font-weight:bold;border:0;border-radius:26px;background:gold;margin-top:18px}
+</style></head><body>
+
+<div id="menu">
+<h1>⚔ WORLD WAR I ⚔</h1><p>10 vs 10 • Rebut 7 Bendera • 10 Menit</p>
+<div class="negara pilih" id="pilihHitam" onclick="pilihNegara('hitam')">⬛ NEGARA HITAM</div>
+<div class="negara" id="pilihPutih" onclick="pilihNegara('putih')">⬜ NEGARA PUTIH</div>
+<div id="daftarPeran"></div>
+<button id="mulai" onclick="mulaiGame()">▶ MULAI PERANG</button>
+<p>Joystick kiri jalan • Geser layar kanan aiming • Dekati tank/meriam lalu pencet NAIK</p>
+</div>
+
+<div id="hud"><div id="skor">⬛ Hitam 🚩0 ☠0 &nbsp;|&nbsp; 10:00 &nbsp;|&nbsp; ☠0 🚩0 Putih ⬜</div></div>
+<div id="cross">+</div><div id="scope"></div><div id="pesan"></div>
+<div id="info">❤ 100<br>🩹 Perban 3</div>
+<div id="ammo">5 / 5<br>Reload tersisa 10</div>
+<button class="tombol" id="autoBtn">AUTO-FIRE: ON</button>
+<div id="joy"><div id="stick"></div></div>
+<button class="tombol" id="tembak">TEMBAK</button>
+<button class="tombol" id="scopeBtn">SCOPE</button>
+<button class="tombol" id="reloadBtn">RELOAD</button>
+<button class="tombol" id="lompat">LOMPAT</button>
+<button class="tombol" id="pisauBtn">PISAU</button>
+<button class="tombol" id="perbanBtn">PERBAN</button>
+<button class="tombol" id="naikBtn">NAIK</button>
+<div id="akhir"><h1 id="hasil"></h1><p id="hasilDetail"></p><button onclick="location.reload()">MAIN LAGI</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var peranList=[
+{nama:'Infanteri',mag:5,dmg:34,rate:850,speed:11,zoom:48,ket:'Seimbang'},
+{nama:'Penembak Jitu',mag:5,dmg:95,rate:1500,speed:10,zoom:22,ket:'Scope jauh'},
+{nama:'Penyerbu Parit',mag:5,dmg:42,rate:650,speed:13.5,zoom:52,ket:'Lari cepat'},
+{nama:'Pengintai',mag:5,dmg:30,rate:700,speed:12.5,zoom:44,ket:'Ringan'},
+{nama:'Penembak Cepat',mag:10,dmg:24,rate:320,speed:11,zoom:50,ket:'Magazin 10'},
+{nama:'Pendukung',mag:5,dmg:36,rate:900,speed:9.5,zoom:50,ket:'HP tebal'},
+{nama:'Pemburu',mag:3,dmg:80,rate:1300,speed:10.5,zoom:40,ket:'Damage besar'},
+{nama:'Komandan',mag:5,dmg:34,rate:800,speed:11,zoom:46,ket:'Rebut cepat'}];
+var negara='hitam',peranIdx=0;
+var dp=document.getElementById('daftarPeran');
+peranList.forEach(function(p,i){
+ var d=document.createElement('div');d.className='peran'+(i==0?' pilih':'');
+ d.innerHTML='<b>'+p.nama+'</b>'+p.ket+'<br>Peluru '+p.mag+' + Pisau';
+ d.onclick=function(){peranIdx=i;document.querySelectorAll('.peran').forEach(function(e){e.classList.remove('pilih')});d.classList.add('pilih')};
+ dp.appendChild(d);
+});
+function pilihNegara(n){negara=n;
+ document.getElementById('pilihHitam').classList.toggle('pilih',n=='hitam');
+ document.getElementById('pilihPutih').classList.toggle('pilih',n=='putih');}
+
+var scene,camera,renderer,clock,main=false,selesai=false;
+var yaw=0,pitch=0,velY=0,diTanah=true,joyX=0,joyY=0,autoFire=true,scopeOn=false;
+var player={hp:100,pos:new THREE.Vector3(0,1.7,-48),mati:0,perban:3,kendaraan:null};
+var senjata,ammo=5,reloadSisa=10,reloadTimer=0,tembakTimer=0,pakaiPisau=false,animReload=0,animPisau=0;
+var bots=[],flags=[],tracers=[],obstacles=[],kendaraanList=[];
+var killHitam=0,killPutih=0,waktu=600,viewmodel,laras;
+
+function mat(c){return new THREE.MeshLambertMaterial({color:c})}
+function kotak(parent,w,h,d,c,x,y,z,ry){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+ m.position.set(x||0,y||0,z||0);if(ry)m.rotation.y=ry;parent.add(m);return m;}
+function pesan(t){var e=document.getElementById('pesan');e.textContent=t;
+ setTimeout(function(){if(e.textContent==t)e.textContent=''},2200);}
+
+function buatManusia(team){
+ var g=new THREE.Group(),warna=team=='hitam'?0x222222:0xe8e8e8;
+ var celana=team=='hitam'?0x111111:0xbbbbbb,kulit=0xf2c79b;
+ kotak(g,.62,.75,.34,warna,0,1.15,0);
+ kotak(g,.42,.42,.42,kulit,0,1.78,0);
+ kotak(g,.58,.14,.58,warna,0,2.02,0); // helm
+ var kakiL=kotak(g,.2,.75,.22,celana,-.16,.38,0);
+ var kakiR=kotak(g,.2,.75,.22,celana,.16,.38,0);
+ var tanganL=kotak(g,.16,.65,.16,warna,-.42,1.18,-.15);
+ var tanganR=kotak(g,.16,.65,.16,warna,.42,1.18,-.15);
+ tanganL.rotation.x=tanganR.rotation.x=-1.1;
+ kotak(g,.09,.09,1.15,0x3a2410,.28,1.38,-.55); // senapan kayu
+ kotak(g,.05,.05,.5,0x111111,.28,1.43,-1.25);
+ g.userData={kakiL:kakiL,kakiR:kakiR};
+ scene.add(g);return g;
+}
+function buatTank(team,x,z){
+ var g=new THREE.Group(),c=0x6b4a2a;
+ var badan=kotak(g,3.2,1.7,6.4,c,0,1.25,0);badan.rotation.x=.08;
+ kotak(g,2.6,.8,3.4,0x7d5833,0,2.35,-.4);
+ kotak(g,.8,1.5,6.8,0x3d2c18,-1.75,.85,0);
+ kotak(g,.8,1.5,6.8,0x3d2c18,1.75,.85,0);
+ var meriam=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,3,7),mat(0x222222));
+ meriam.rotation.x=Math.PI/2;meriam.position.set(0,2.2,-4.2);g.add(meriam);
+ g.position.set(x,0,z);scene.add(g);
+ var k={jenis:'tank',team:team,mesh:g,hp:500,cd:0,bot:team!=negara};
+ kendaraanList.push(k);return k;
+}
+function buatMeriam(team,x,z){
+ var g=new THREE.Group();
+ kotak(g,.5,.5,3.4,0x445533,0,.65,.7);
+ var larasM=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,3.6,8),mat(0x334433));
+ larasM.rotation.x=Math.PI/2-.18;larasM.position.set(0,1.25,-1.2);g.add(larasM);
+ [-1.05,1.05].forEach(function(sx){
+  var roda=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.18,10),mat(0x5a4020));
+  roda.rotation.z=Math.PI/2;roda.position.set(sx,.85,0);g.add(roda);});
+ g.position.set(x,0,z);if(team=='putih')g.rotation.y=Math.PI;scene.add(g);
+ var k={jenis:'meriam',team:team,mesh:g,hp:300,cd:0,bot:false};
+ kendaraanList.push(k);return k;
+}
+function buatBendera(x,z,pemilik,site){
+ var g=new THREE.Group();
+ var tiang=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,6,6),mat(0xdddddd));
+ tiang.position.y=3;g.add(tiang);
+ var kain=kotak(g,1.9,1.15,.08,0x888888,1,5.35,0);
+ g.position.set(x,0,z);scene.add(g);
+ var ring=new THREE.Mesh(new THREE.RingGeometry(4.6,5,24),
+  new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true,opacity:.45}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(x,.06,z);scene.add(ring);
+ flags.push({x:x,z:z,pemilik:pemilik,site:site,kain:kain,ring:ring,prog:0,arah:null});
+}
+function buatMap(){
+ scene.background=new THREE.Color(0x9db3c4);
+ scene.fog=new THREE.Fog(0x9db3c4,55,175);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x554433,.95));
+ var sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(40,70,20);scene.add(sun);
+ var tanah=new THREE.Mesh(new THREE.PlaneGeometry(210,150),mat(0x77603c));
+ tanah.rotation.x=-Math.PI/2;scene.add(tanah);
+ // petak lumpur + kawah
+ for(var i=0;i<170;i++){
+  var kawah=new THREE.Mesh(new THREE.CircleGeometry(1+Math.random()*3.2,9),
+   mat(Math.random()<.5?0x5d4930:0x86704a));
+  kawah.rotation.x=-Math.PI/2;
+  kawah.position.set(-100+Math.random()*200,.02,-70+Math.random()*140);scene.add(kawah);}
+ // parit zigzag dua sisi
+ [-48,48].forEach(function(zBase,si){
+  for(var x=-96;x<96;x+=12){
+   var z=zBase+((x/12)%2?5:-5);
+   var parit=kotak(scene,13,.12,4.6,0x3d2d1c,x,.04,z,(si? -1:1)*.38);
+   for(var s=-5;s<=5;s+=2.2)
+     kotak(scene,1.7,.75,.8,0x9a855c,x+s,.38,z+(si?-3:3));
+  }});
+ // kawat berduri
+ for(var x2=-90;x2<=90;x2+=9){if(Math.abs(x2%27)<1)continue;
+  kotak(scene,.12,1.1,.12,0x4a3520,x2,.55,-24);
+  kotak(scene,.12,1.1,.12,0x4a3520,x2,.55,24);}
+ // pohon mati, semak, reruntuhan
+ for(var i2=0;i2<46;i2++){
+  var px=-98+Math.random()*196,pz=-66+Math.random()*132;
+  if(Math.abs(pz)<7)continue;
+  if(i2%3==0){kotak(scene,.45,4.5,.45,0x4a3520,px,2.2,pz);
+   var daun=new THREE.Mesh(new THREE.ConeGeometry(1.7,3.4,7),mat(0x44552c));
+   daun.position.set(px,5.6,pz);scene.add(daun);obstacles.push({x:px,z:pz,r:1});}
+  else if(i2%3==1){var semak=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,0),mat(0x556b35));
+   semak.position.set(px,.75,pz);scene.add(semak);}
+  else{var h=1.4+Math.random()*3.4;
+   kotak(scene,4.5,h,.7,0x9b8d7a,px,h/2,pz,Math.random());
+   obstacles.push({x:px,z:pz,r:2.4});}}
+ buatBendera(-62,-34,'hitam','A');buatBendera(0,-34,'hitam','B');buatBendera(62,-34,'hitam','C');
+ buatBendera(-62,34,'putih','A');buatBendera(0,34,'putih','B');buatBendera(62,34,'putih','C');
+ buatBendera(0,0,null,'B');
+ buatTank('hitam',-28,-43);buatTank('putih',28,43);
+ buatMeriam('hitam',-62,-41);buatMeriam('putih',62,41);
+ buatMeriam('hitam',62,-41);buatMeriam('putih',-62,41);
+}
+function spawnPos(team,i){
+ var z=team=='hitam'?-48:48;
+ return new THREE.Vector3(-72+(i%10)*16,0,z+((i%2)?4:-4));
+}
+function buatBots(){
+ ['hitam','putih'].forEach(function(team){
+  var jumlah=team==negara?9:10;
+  for(var i=0;i<jumlah;i++){
+   var mesh=buatManusia(team),p=spawnPos(team,i+1);
+   mesh.position.copy(p);mesh.rotation.y=team=='hitam'?Math.PI:0;
+   var bot={team:team,mesh:mesh,hp:100,mati:0,cd:Math.random()*2,
+     peran:peranList[i%8],jalan:Math.random()*9,flag:null};
+   mesh.traverse(function(m){m.userData.bot=bot});
+   bots.push(bot);
+  }});
+}
+function buatViewmodel(){
+ viewmodel=new THREE.Group();
+ kotak(viewmodel,.09,.13,.78,0x6b4423,0,0,-.25);       // kayu
+ kotak(viewmodel,.05,.05,.55,0x151515,0,.055,-.78);    // laras besi
+ kotak(viewmodel,.07,.2,.12,0x222222,0,-.14,-.35);     // magazin
+ kotak(viewmodel,.1,.16,.3,0x7d5833,0,-.04,.22);       // popor
+ viewmodel.position.set(.34,-.34,-.65);
+ camera.add(viewmodel);scene.add(camera);
+}
+function mulaiGame(){
+ document.getElementById('menu').style.display='none';
+ if(document.documentElement.requestFullscreen)
+   document.documentElement.requestFullscreen().catch(function(){});
+ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){});
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,400);
+ renderer=new THREE.WebGLRenderer({antialias:false});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ document.body.appendChild(renderer.domElement);
+ clock=new THREE.Clock();
+ senjata=peranList[peranIdx];ammo=senjata.mag;
+ if(peranIdx==5)player.hp=150;
+ player.pos.copy(spawnPos(negara,0));player.pos.y=1.7;
+ yaw=negara=='hitam'?Math.PI:0;
+ buatMap();buatBots();buatViewmodel();
+ main=true;pesan('Rebut 7 bendera!');updateHUD();loop();
+}
+function tracer(a,b,warna){
+ var geo=new THREE.BufferGeometry().setFromPoints([a,b]);
+ var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:warna||0xffe27a}));
+ scene.add(line);tracers.push({line:line,t:.09});
+}
+function tambahKill(team){if(team=='hitam')killHitam++;else killPutih++;}
+function bunuhBot(bot,olehTeam){
+ if(bot.mati>0)return;bot.mati=5;bot.hp=0;bot.mesh.visible=false;
+ tambahKill(olehTeam);if(olehTeam==negara)pesan('☠ Kill!');
+}
+function tembak(){
+ if(selesai||player.mati>0||tembakTimer>0||reloadTimer>0)return;
+ if(pakaiPisau){animPisau=1;tembakTimer=.45;
+  bots.forEach(function(b){if(b.team!=negara&&b.mati<=0&&
+    b.mesh.position.distanceTo(player.pos)<2.6){
+    b.hp-=65;if(b.hp<=0)bunuhBot(b,negara);}});return;}
+ if(player.kendaraan){
+  var k=player.kendaraan;if(k.cd>0)return;k.cd=2.2;
+  var arah=new THREE.Vector3();camera.getWorldDirection(arah);
+  var dari=player.pos.clone();dari.y+=1;
+  var kena=dari.clone().add(arah.multiplyScalar(90));
+  tracer(dari,kena,0xff8844);ledakan(kena,negara,7);return;}
+ if(ammo<=0){pesan('Peluru habis, RELOAD!');return;}
+ ammo--;tembakTimer=senjata.rate/1000;
+ viewmodel.position.z=-.55;
+ var ray=new THREE.Raycaster();ray.setFromCamera({x:0,y:0},camera);
+ var meshes=[];bots.forEach(function(b){if(b.mati<=0)b.mesh.traverse(function(m){
+   if(m.isMesh)meshes.push(m)});});
+ var hit=ray.intersectObjects(meshes);
+ var ujung=player.pos.clone();var dir=new THREE.Vector3();
+ camera.getWorldDirection(dir);ujung.add(dir.multiplyScalar(90));
+ if(hit.length&&hit[0].object.userData.bot){
+  var bot=hit[0].object.userData.bot;ujung=hit[0].point;
+  if(bot.team!=negara){var head=hit[0].point.y>1.55;
+   bot.hp-=senjata.dmg*(head?2:1);
+   if(bot.hp<=0)bunuhBot(bot,negara);}}
+ tracer(player.pos.clone(),ujung);updateHUD();
+}
+function ledakan(pos,team,radius){
+ var bola=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2,0),
+  new THREE.MeshBasicMaterial({color:0xff7722}));
+ bola.position.copy(pos);scene.add(bola);
+ tracers.push({line:bola,t:.35});
+ bots.forEach(function(b){if(b.team!=team&&b.mati<=0&&
+  b.mesh.position.distanceTo(pos)<radius){b.hp-=90;
+  if(b.hp<=0)bunuhBot(b,team);}});
+ if(team!=negara&&player.pos.distanceTo(pos)<radius)damagePlayer(45,team);
+}
+function damagePlayer(dmg,team){
+ if(player.mati>0||selesai)return;player.hp-=dmg;
+ if(player.hp<=0){player.mati=5;tambahKill(team);
+  pesan('💀 Kamu mati! Respawn 5 detik');player.kendaraan=null;}
+ updateHUD();
+}
+function reload(){
+ if(pakaiPisau||player.kendaraan||reloadTimer>0)return;
+ if(ammo>=senjata.mag){pesan('Magazin penuh');return;}
+ if(reloadSisa<=0){pesan('Reload habis!');return;}
+ reloadTimer=2;animReload=1;pesan('Reloading...');
+}
+function updateBots(dt){
+ bots.forEach(function(b){
+  if(b.mati>0){b.mati-=dt;
+   if(b.mati<=0){b.hp=100;b.mesh.visible=true;
+    b.mesh.position.copy(spawnPos(b.team,Math.floor(Math.random()*10)));}
+   return;}
+  if(!b.flag||b.flag.pemilik==b.team||Math.random()<dt*.03){
+   var kandidat=flags.filter(function(f){return f.pemilik!=b.team});
+   b.flag=kandidat[Math.floor(Math.random()*kandidat.length)];}
+  var target=new THREE.Vector3(b.flag.x,0,b.flag.z);
+  var musuh=null,jarakMusuh=999;
+  bots.forEach(function(o){if(o.team!=b.team&&o.mati<=0){
+   var d=b.mesh.position.distanceTo(o.mesh.position);
+   if(d<jarakMusuh){jarakMusuh=d;musuh=o;}}});
+  var jarakPlayer=b.mesh.position.distanceTo(player.pos);
+  var lihatPlayer=b.team!=negara&&player.mati<=0&&jarakPlayer<46;
+  var tujuan=target;
+  if(musuh&&jarakMusuh<34)tujuan=musuh.mesh.position;
+  if(lihatPlayer&&jarakPlayer<34)tujuan=player.pos;
+  var dx=tujuan.x-b.mesh.position.x,dz=tujuan.z-b.mesh.position.z;
+  var dist=Math.sqrt(dx*dx+dz*dz);
+  b.mesh.rotation.y=Math.atan2(dx,dz)+Math.PI;
+  if(dist>7){var sp=b.peran.speed*.72;
+   b.mesh.position.x+=dx/dist*sp*dt;b.mesh.position.z+=dz/dist*sp*dt;
+   b.jalan+=dt*9;
+   b.mesh.userData.kakiL.rotation.x=Math.sin(b.jalan)*.7;
+   b.mesh.userData.kakiR.rotation.x=-Math.sin(b.jalan)*.7;}
+  b.cd-=dt;
+  if(b.cd<=0){
+   if(lihatPlayer&&jarakPlayer<46){b.cd=1.1+Math.random();
+    tracer(b.mesh.position.clone().setY(1.45),player.pos.clone(),0xffaaaa);
+    if(Math.random()<Math.max(.08,.42-jarakPlayer*.007))damagePlayer(b.peran.dmg*.55,b.team);}
+   else if(musuh&&jarakMusuh<42){b.cd=1.1+Math.random();
+    tracer(b.mesh.position.clone().setY(1.45),
+      musuh.mesh.position.clone().setY(1.3),0xffffaa);
+    if(Math.random()<.38){musuh.hp-=b.peran.dmg*.7;
+     if(musuh.hp<=0)bunuhBot(musuh,b.team);}}
+  }
+ });
+}
+function updateFlags(dt){
+ flags.forEach(function(f){
+  var hitung={hitam:0,putih:0};
+  bots.forEach(function(b){if(b.mati<=0&&
+   Math.hypot(b.mesh.position.x-f.x,b.mesh.position.z-f.z)<5)hitung[b.team]++;});
+  if(player.mati<=0&&Math.hypot(player.pos.x-f.x,player.pos.z-f.z)<5)
+    hitung[negara]+=peranIdx==7?2:1;
+  var unggul=hitung.hitam>hitung.putih?'hitam':
+             hitung.putih>hitung.hitam?'putih':null;
+  if(unggul&&unggul!=f.pemilik){
+   if(f.arah!=unggul){f.arah=unggul;f.prog=0;}
+   f.prog+=dt*(hitung[unggul]>=3?1.5:1);
+   if(f.prog>=4){f.pemilik=unggul;f.prog=0;
+    pesan('🚩 Site '+f.site+' dikuasai Negara '+(unggul=='hitam'?'Hitam':'Putih'));
+    cekMenangBendera();}
+  }else f.prog=Math.max(0,f.prog-dt);
+  f.kain.material.color.set(f.pemilik=='hitam'?0x181818:
+    f.pemilik=='putih'?0xf2f2f2:0x888888);
+  f.ring.material.color.set(f.pemilik=='hitam'?0x333333:
+    f.pemilik=='putih'?0xffffff:0xffd700);
+  f.kain.rotation.y=Math.sin(performance.now()/280+f.x)*.18;
+ });
+}
+function jumlahBendera(team){return flags.filter(function(f){return f.pemilik==team}).length;}
+function cekMenangBendera(){
+ if(jumlahBendera('hitam')==7)akhiri('hitam','Menguasai 7 bendera!');
+ if(jumlahBendera('putih')==7)akhiri('putih','Menguasai 7 bendera!');
+}
+function akhiri(pemenang,alasan){
+ if(selesai)return;selesai=true;
+ document.getElementById('hasil').textContent=
+  pemenang==negara?'🏆 MENANG!':pemenang?'💀 KALAH':'🤝 SERI';
+ document.getElementById('hasilDetail').textContent=alasan+
+  ' Bendera Hitam '+jumlahBendera('hitam')+' - '+jumlahBendera('putih')+
+  ' Putih | Kill '+killHitam+' - '+killPutih;
+ document.getElementById('akhir').style.display='block';
+}
+function updateHUD(){
+ if(!senjata)return;
+ var m=Math.floor(waktu/60),s=Math.floor(waktu%60);
+ document.getElementById('skor').innerHTML=
+  '⬛ Hitam 🚩'+jumlahBendera('hitam')+' ☠'+killHitam+
+  ' &nbsp;|&nbsp; '+m+':'+(s<10?'0':'')+s+' &nbsp;|&nbsp; ☠'+killPutih+
+  ' 🚩'+jumlahBendera('putih')+' Putih ⬜';
+ document.getElementById('info').innerHTML='❤ '+Math.max(0,Math.ceil(player.hp))+
+  '<br>🩹 Perban '+player.perban+'<br>'+senjata.nama+(pakaiPisau?' 🔪':'');
+ document.getElementById('ammo').innerHTML=player.kendaraan?
+  player.kendaraan.jenis.toUpperCase()+'<br>Siap tembak':
+  pakaiPisau?'🔪 PISAU':ammo+' / '+senjata.mag+'<br>Reload tersisa '+reloadSisa;
+}
+function updateKendaraan(dt){
+ kendaraanList.forEach(function(k){
+  k.cd=Math.max(0,k.cd-dt);
+  if(k.jenis=='tank'&&k.bot&&player.kendaraan!=k){
+   var tujuanZ=k.team=='hitam'?18:-18;
+   var dz=tujuanZ-k.mesh.position.z;
+   if(Math.abs(dz)>3){k.mesh.position.z+=Math.sign(dz)*3.2*dt;
+    k.mesh.rotation.y=k.team=='hitam'?Math.PI:0;}
+   if(k.cd<=0&&player.mati<=0&&k.team!=negara&&
+      k.mesh.position.distanceTo(player.pos)<55){k.cd=4;
+    ledakan(player.pos.clone().add(new THREE.Vector3(
+      (Math.random()-.5)*7,0,(Math.random()-.5)*7)),k.team,6);}
+  }
+ });
+ if(player.kendaraan&&player.kendaraan.jenis=='meriam')
+   player.kendaraan.mesh.rotation.y=yaw+Math.PI;
+}
+function loop(){
+ requestAnimationFrame(loop);if(!main)return;
+ var dt=Math.min(clock.getDelta(),.05);
+ if(!selesai){waktu-=dt;
+  if(waktu<=0){waktu=0;
+   var bh=jumlahBendera('hitam'),bp=jumlahBendera('putih');
+   if(bh!=bp)akhiri(bh>bp?'hitam':'putih','Waktu habis, bendera terbanyak!');
+   else if(killHitam!=killPutih)akhiri(killHitam>killPutih?'hitam':'putih',
+     'Bendera seri, menang dari kill!');
+   else akhiri(null,'Bendera dan kill sama persis!');}}
+ tembakTimer-=dt;
+ if(reloadTimer>0){reloadTimer-=dt;
+  if(reloadTimer<=0){ammo=senjata.mag;reloadSisa--;pesan('Siap tembak!');}}
+ if(player.mati>0){player.mati-=dt;
+  if(player.mati<=0){player.hp=peranIdx==5?150:100;
+   player.pos.copy(spawnPos(negara,0));player.pos.y=1.7;pesan('Respawn!');}}
+ var speed=player.kendaraan?(player.kendaraan.jenis=='tank'?7:0):senjata.speed;
+ if(scopeOn)speed*=.45;
+ var sin=Math.sin(yaw),cos=Math.cos(yaw);
+ var mx=(joyX*cos-joyY*sin)*speed*dt;
+ var mz=(-joyX*sin-joyY*cos)*speed*dt;
+ if(player.mati<=0){player.pos.x+=mx;player.pos.z+=mz;}
+ player.pos.x=Math.max(-102,Math.min(102,player.pos.x));
+ player.pos.z=Math.max(-70,Math.min(70,player.pos.z));
+ obstacles.forEach(function(o){
+  var dx=player.pos.x-o.x,dz=player.pos.z-o.z,d=Math.hypot(dx,dz);
+  if(d<o.r&&d>0){player.pos.x=o.x+dx/d*o.r;player.pos.z=o.z+dz/d*o.r;}});
+ velY-=24*dt;player.pos.y+=velY*dt;
+ var lantai=player.kendaraan?3.1:1.7;
+ if(player.pos.y<=lantai){player.pos.y=lantai;velY=0;diTanah=true;}
+ if(player.kendaraan&&player.kendaraan.jenis=='tank'){
+  player.kendaraan.mesh.position.set(player.pos.x,0,player.pos.z);
+  if(joyY!=0||joyX!=0)player.kendaraan.mesh.rotation.y=yaw+Math.PI;}
+ camera.position.copy(player.pos);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ camera.fov+=((scopeOn?senjata.zoom:72)-camera.fov)*.18;
+ camera.updateProjectionMatrix();
+ // animasi viewmodel
+ animReload=Math.max(0,animReload-dt*.55);
+ animPisau=Math.max(0,animPisau-dt*2.4);
+ viewmodel.visible=!scopeOn&&!player.kendaraan;
+ viewmodel.rotation.x=Math.sin(animReload*Math.PI)*-.85-animPisau*1.1;
+ viewmodel.position.y=-.34-Math.sin(animReload*Math.PI)*.18;
+ viewmodel.position.z+=((pakaiPisau?-.75:-.65)-viewmodel.position.z)*.25;
+ if(autoFire&&!pakaiPisau&&player.mati<=0){
+  var ray=new THREE.Raycaster();ray.setFromCamera({x:0,y:0},camera);
+  var ms=[];bots.forEach(function(b){if(b.team!=negara&&b.mati<=0)
+   b.mesh.traverse(function(m){if(m.isMesh)ms.push(m)});});
+  if(ray.intersectObjects(ms).length)tembak();}
+ updateBots(dt);updateFlags(dt);updateKendaraan(dt);
+ for(var i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
+  if(tracers[i].t<=0){scene.remove(tracers[i].line);tracers.splice(i,1);}}
+ updateHUD();renderer.render(scene,camera);
+}
+// kontrol sentuh
+var joy=document.getElementById('joy'),stick=document.getElementById('stick'),joyId=null;
+joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;gerakJoy(e)});
+addEventListener('pointermove',function(e){if(e.pointerId==joyId)gerakJoy(e)});
+addEventListener('pointerup',function(e){if(e.pointerId==joyId){joyId=null;joyX=joyY=0;
+ stick.style.left='34px';stick.style.top='34px';}});
+function gerakJoy(e){var r=joy.getBoundingClientRect();
+ var dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);
+ var d=Math.hypot(dx,dy);if(d>42){dx*=42/d;dy*=42/d;}
+ joyX=dx/42;joyY=dy/42;
+ stick.style.left=(34+dx)+'px';stick.style.top=(34+dy)+'px';}
+var lookId=null,lastX=0,lastY=0;
+addEventListener('pointerdown',function(e){
+ if(!main||e.clientX<innerWidth*.38||e.target.tagName=='BUTTON')return;
+ lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointermove',function(e){
+ if(e.pointerId!=lookId)return;
+ yaw-=(e.clientX-lastX)*.0045;
+ pitch-=(e.clientY-lastY)*.0045;
+ pitch=Math.max(-1.25,Math.min(1.25,pitch));
+ lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointerup',function(e){if(e.pointerId==lookId)lookId=null});
+function tahan(id,fn){var el=document.getElementById(id);
+ el.addEventListener('pointerdown',function(e){e.preventDefault();fn()});}
+tahan('tembak',tembak);
+tahan('reloadBtn',reload);
+tahan('lompat',function(){if(diTanah&&!player.kendaraan){velY=8.5;diTanah=false;}});
+tahan('scopeBtn',function(){scopeOn=!scopeOn;
+ document.getElementById('scope').style.display=scopeOn?'block':'none';});
+tahan('pisauBtn',function(){pakaiPisau=!pakaiPisau;pesan(pakaiPisau?'🔪 Pisau':'Senapan');updateHUD();});
+tahan('perbanBtn',function(){
+ if(player.perban>0&&player.hp<(peranIdx==5?150:100)){player.perban--;
+  player.hp=Math.min(peranIdx==5?150:100,player.hp+45);pesan('🩹 Luka diperban');}
+ else pesan('Perban habis / HP penuh');updateHUD();});
+tahan('naikBtn',function(){
+ if(player.kendaraan){player.kendaraan=null;player.pos.y=1.7;pesan('Turun');return;}
+ var dekat=null,jarak=8;
+ kendaraanList.forEach(function(k){if(k.team==negara){
+  var d=k.mesh.position.distanceTo(player.pos);
+  if(d<jarak){jarak=d;dekat=k;}}});
+ if(dekat){player.kendaraan=dekat;dekat.bot=false;
+  player.pos.set(dekat.mesh.position.x,3.1,dekat.mesh.position.z);
+  pesan('Naik '+dekat.jenis+'! Pencet TEMBAK buat nembak');}
+ else pesan('Dekati tank/meriam tim lu dulu');});
+document.getElementById('autoBtn').onclick=function(){
+ autoFire=!autoFire;this.textContent='AUTO-FIRE: '+(autoFire?'ON':'OFF');};
+addEventListener('keydown',function(e){
+ if(e.code=='KeyW')joyY=-1;if(e.code=='KeyS')joyY=1;
+ if(e.code=='KeyA')joyX=-1;if(e.code=='KeyD')joyX=1;
+ if(e.code=='Space')tembak();if(e.code=='KeyR')reload();});
+addEventListener('keyup',function(){joyX=joyY=0});
+addEventListener('resize',function(){if(!camera)return;
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
